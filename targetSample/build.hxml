@@ -1,0 +1,5 @@
+-m Main
+-cp source
+-cp ..
+--custom-target haxe2=output
+--cmd haxe --cwd output/main build.hxml
