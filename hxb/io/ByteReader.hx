@@ -107,10 +107,13 @@ class ByteReader {
 
 	/** Unsigned LEB128 integer. **/
 	public function readUleb128():Int {
-		var result = 0;
-		var shift = 0;
+		var b = readByte();
+		if (b < 0x80)
+			return b;
+		var result = b & 0x7F;
+		var shift = 7;
 		while (true) {
-			final b = readByte();
+			b = readByte();
 			result = result | ((b & 0x7F) << shift);
 			if (b < 0x80)
 				break;
@@ -121,9 +124,11 @@ class ByteReader {
 
 	/** Signed LEB128 integer. **/
 	public function readLeb128():Int {
-		var result = 0;
-		var shift = 0;
-		var b = 0;
+		var b = readByte();
+		if (b < 0x80)
+			return (b & 0x40) != 0 ? b | (-1 << 7) : b;
+		var result = b & 0x7F;
+		var shift = 7;
 		while (true) {
 			b = readByte();
 			result = result | ((b & 0x7F) << shift);

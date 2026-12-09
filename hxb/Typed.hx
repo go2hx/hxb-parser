@@ -22,6 +22,8 @@ class HxbTypedExpr {
 	public var expr:HxbTypedExprDef;
 	public var t:HxbType;
 	public var pos:Pos;
+	public var cacheStamp:Int = 0;
+	public var cacheFlag:Bool = false;
 
 	public function new(expr:HxbTypedExprDef, t:HxbType, pos:Pos) {
 		this.expr = expr;
