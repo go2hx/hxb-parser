@@ -14,6 +14,9 @@ class TypePath {
 	public var moduleName:String;
 	public var name:String;
 
+	var cachedModuleDotPath:Null<String> = null;
+	var cachedDotPath:Null<String> = null;
+
 	public function new(pack:Array<String>, moduleName:String, name:String) {
 		this.pack = pack;
 		this.moduleName = moduleName;
@@ -22,13 +25,18 @@ class TypePath {
 
 	/** The dotted module path, e.g. `haxe.ds.Vector`. **/
 	public function moduleDotPath():String {
-		return pack.length == 0 ? moduleName : pack.join(".") + "." + moduleName;
+		if (cachedModuleDotPath == null)
+			cachedModuleDotPath = pack.length == 0 ? moduleName : pack.join(".") + "." + moduleName;
+		return cachedModuleDotPath;
 	}
 
 	/** The dotted type path. Equals the module path unless this is a sub-type. **/
 	public function dotPath():String {
-		final m = moduleDotPath();
-		return name == moduleName ? m : m + "." + name;
+		if (cachedDotPath == null) {
+			final m = moduleDotPath();
+			cachedDotPath = name == moduleName ? m : m + "." + name;
+		}
+		return cachedDotPath;
 	}
 
 	public function toString():String {

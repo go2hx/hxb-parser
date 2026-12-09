@@ -34,6 +34,8 @@ class HxbArchive {
 	final slots:Array<Slot>;
 	final index:Map<String, Int>;
 
+	var moduleIndex:Null<Map<String, ModuleRef>> = null;
+
 	public function new() {
 		slots = [];
 		index = new Map();
@@ -170,6 +172,7 @@ class HxbArchive {
 		} else {
 			index.set(path, slots.length);
 			slots.push({path: path, data: data, time: t});
+			moduleIndex = null;
 		}
 	}
 
@@ -187,6 +190,7 @@ class HxbArchive {
 
 		slots.splice(i, 1);
 		index.remove(path);
+		moduleIndex = null;
 		// reindex everything after i
 		for (j in i...slots.length)
 			index.set(slots[j].path, j);
@@ -229,11 +233,24 @@ class HxbArchive {
 		optionally restricted to a target. Returns the first match or `null`.
 	**/
 	public function findModule(dotPath:String, ?target:String):Null<ModuleRef> {
-		for (m in modules()) {
-			if (m.dotPath() == dotPath && (target == null || m.target == target))
-				return m;
+		if (target == null) {
+			for (m in modules()) {
+				if (m.dotPath() == dotPath)
+					return m;
+			}
+			return null;
 		}
-		return null;
+
+		if (moduleIndex == null) {
+			final built = new Map<String, ModuleRef>();
+			for (m in modules()) {
+				final key = m.target + ":" + m.dotPath();
+				if (!built.exists(key))
+					built.set(key, m);
+			}
+			moduleIndex = built;
+		}
+		return moduleIndex.get(target + ":" + dotPath);
 	}
 
 	/** Find every module whose name (ignoring package) equals `name`. **/
